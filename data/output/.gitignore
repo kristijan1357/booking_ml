@@ -1,0 +1,15 @@
+/catboost_info
+/trained_model.joblib
+/predictions.joblib
+/predictions.csv
+/bookings.csv
+/features.csv
+/referrer_dict.joblib
+/X_train.csv
+/y_train.csv
+/X_test.csv
+/y_test.csv
+/book_ids.csv
+/X_train_ids.csv
+/X_test_ids.csv
+/predictions.csv

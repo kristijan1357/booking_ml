@@ -1,0 +1,71 @@
+stages:
+  data_selection:
+    cmd: python data_selection.py ../data/dataset.csv
+    deps:
+    - ../data/dataset.csv
+    - data_selection.py
+    params:
+    - data_selection.check_in_to
+    - data_selection.created_from
+    - data_selection.created_to
+    - data_selection.property_id
+    outs:
+    - ../data/output/bookings.csv
+  featurize:
+    cmd: python featurize.py ../data/output/bookings.csv
+    deps:
+    - ../data/output/bookings.csv
+    - featurize.py
+    outs:
+    - ../data/output/features.csv
+    - ../data/output/book_ids.csv
+    - ../data/output/referrer_dict.joblib
+  train-test-split:
+    cmd: python train-test-split.py ../data/output/features.csv ../data/output/book_ids.csv
+    deps:
+    - ../data/output/features.csv
+    - ../data/output/book_ids.csv
+    - train-test-split.py
+    params:
+    - train-test-split.random_state
+    - train-test-split.test-size
+    outs:
+    - ../data/output/X_test.csv
+    - ../data/output/X_train.csv
+    - ../data/output/y_test.csv
+    - ../data/output/y_train.csv
+    - ../data/output/X_train_ids.csv
+    - ../data/output/X_test_ids.csv
+  train:
+    cmd: python train.py ../data/output/X_train.csv ../data/output/y_train.csv ../data/output/X_test.csv ../data/output/y_test.csv
+    deps:
+    - ../data/output/X_test.csv
+    - ../data/output/X_train.csv
+    - train.py
+    - ../data/output/y_test.csv
+    - ../data/output/y_train.csv
+    params:
+    - train.allow_writing_files
+    - train.early_stopping_rounds
+    - train.ignore_features
+    - train.iterations
+    - train.learning_rate
+    - train.train_dir
+    - train.verbose
+    outs:
+    - ../data/output/catboost_info
+    - ../data/output/trained_model.joblib
+  evaluate:
+    cmd: python evaluate.py ../data/output/X_test.csv ../data/output/X_test_ids.csv ../data/output/y_test.csv ../data/output/trained_model.joblib
+    deps:
+    - evaluate.py
+    - ../data/output/X_test.csv
+    - ../data/output/X_test_ids.csv
+    - ../data/output/y_test.csv
+    - ../data/output/trained_model.joblib
+    metrics:
+      - ../data/output/scores.json:
+          cache: false
+    outs:
+    - ../data/output/predictions.joblib
+    - ../data/output/predictions.csv

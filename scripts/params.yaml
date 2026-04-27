@@ -1,0 +1,18 @@
+data_selection:
+  property_id:
+  created_from: '2018-01-01'
+  created_to: '2019-12-31'
+  check_in_to: '2020-03-01'
+
+train-test-split:
+  test-size: 0.2
+  random_state: 1
+
+train:
+  iterations: 5000
+  learning_rate: 0.1
+  verbose: 100
+  allow_writing_files: True
+  train_dir: '../data/output/catboost_info'
+  ignore_features:
+  early_stopping_rounds:

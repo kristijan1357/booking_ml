@@ -1,0 +1,140 @@
+schema: '2.0'
+stages:
+  data_selection:
+    cmd: python data_selection.py ../data/dataset.csv
+    deps:
+    - path: ../data/dataset.csv
+      md5: 09336abd568a89930299dd62231583f5
+      size: 303386651
+    - path: data_selection.py
+      md5: c6b8da64009d5a25055373a489ebadc5
+      size: 512
+    params:
+      params.yaml:
+        data_selection.check_in_to: '2020-03-01'
+        data_selection.created_from: '2018-01-01'
+        data_selection.created_to: '2019-12-31'
+        data_selection.property_id:
+    outs:
+    - path: ../data/output/bookings.csv
+      md5: d4443e4b8603722c274e5728ab3d6c7e
+      size: 304838365
+  featurize:
+    cmd: python featurize.py ../data/output/bookings.csv
+    deps:
+    - path: ../data/output/bookings.csv
+      md5: d4443e4b8603722c274e5728ab3d6c7e
+      size: 304838365
+    - path: featurize.py
+      md5: 021104c9beda86a708f6c20a951cd164
+      size: 1034
+    outs:
+    - path: ../data/output/book_ids.csv
+      md5: a997df8df08c226d512ffeb70c77dbc1
+      size: 1211356
+    - path: ../data/output/features.csv
+      md5: 6df6a3b1bff86d033404e08d1a054091
+      size: 6315318
+    - path: ../data/output/referrer_dict.joblib
+      md5: 78408de971a7e2b774cc08da0fcdd258
+      size: 243
+  train-test-split:
+    cmd: python train-test-split.py ../data/output/features.csv ../data/output/book_ids.csv
+    deps:
+    - path: ../data/output/book_ids.csv
+      md5: a997df8df08c226d512ffeb70c77dbc1
+      size: 1211356
+    - path: ../data/output/features.csv
+      md5: 6df6a3b1bff86d033404e08d1a054091
+      size: 6315318
+    - path: train-test-split.py
+      md5: 6f2f1537c2106fb92a139e8df52f7291
+      size: 2098
+    params:
+      params.yaml:
+        train-test-split.random_state: 1
+        train-test-split.test-size: 0.2
+    outs:
+    - path: ../data/output/X_test.csv
+      md5: 7a6e8ebcfbd1cec085db620c1d8505bb
+      size: 910924
+    - path: ../data/output/X_test_ids.csv
+      md5: f088915e944d884b71622f3459f3ba06
+      size: 242334
+    - path: ../data/output/X_train.csv
+      md5: 6a5704cb091ba32a3931ffea048284eb
+      size: 3640269
+    - path: ../data/output/X_train_ids.csv
+      md5: 31ee7e3a48f70054c0f9d0cd31737b78
+      size: 969021
+    - path: ../data/output/y_test.csv
+      md5: 85927b6af382a81fd13bd3f86b787bec
+      size: 73964
+    - path: ../data/output/y_train.csv
+      md5: 31e594defb1e7ed0738741d297aea084
+      size: 295619
+  train:
+    cmd: python train.py ../data/output/X_train.csv ../data/output/y_train.csv ../data/output/X_test.csv
+      ../data/output/y_test.csv
+    deps:
+    - path: ../data/output/X_test.csv
+      md5: 7a6e8ebcfbd1cec085db620c1d8505bb
+      size: 910924
+    - path: ../data/output/X_train.csv
+      md5: 6a5704cb091ba32a3931ffea048284eb
+      size: 3640269
+    - path: ../data/output/y_test.csv
+      md5: 85927b6af382a81fd13bd3f86b787bec
+      size: 73964
+    - path: ../data/output/y_train.csv
+      md5: 31e594defb1e7ed0738741d297aea084
+      size: 295619
+    - path: train.py
+      md5: 1b6ce14a25bf0d00d2dc1d51d7797fae
+      size: 1642
+    params:
+      params.yaml:
+        train.allow_writing_files: true
+        train.early_stopping_rounds:
+        train.ignore_features:
+        train.iterations: 5000
+        train.learning_rate: 0.1
+        train.train_dir: ../data/output/catboost_info
+        train.verbose: 100
+    outs:
+    - path: ../data/output/catboost_info
+      md5: f84471d38695e65e5778dfd8658080c6.dir
+      size: 1415958
+      nfiles: 6
+    - path: ../data/output/trained_model.joblib
+      md5: bea09b3c71906140050f26b3c1d248de
+      size: 91761071
+  evaluate:
+    cmd: python3 evaluate.py ../data/output/X_test.csv ../data/output/X_test_ids.csv
+      ../data/output/y_test.csv ../data/output/trained_model.joblib
+    deps:
+    - path: ../data/output/X_test.csv
+      md5: 7a6e8ebcfbd1cec085db620c1d8505bb
+      size: 886271
+    - path: ../data/output/X_test_ids.csv
+      md5: f088915e944d884b71622f3459f3ba06
+      size: 217681
+    - path: ../data/output/trained_model.joblib
+      md5: 6c2bc49c2031eb5955c36142c5e78c0e
+      size: 79000693
+    - path: ../data/output/y_test.csv
+      md5: 85927b6af382a81fd13bd3f86b787bec
+      size: 49311
+    - path: evaluate.py
+      md5: 118d68b4712804d2ea355b66b3c5fbb7
+      size: 1718
+    outs:
+    - path: ../data/output/predictions.csv
+      md5: f6acb713934acff26c418ec256fe50fb
+      size: 2293173
+    - path: ../data/output/predictions.joblib
+      md5: 78b08de9de21ac91baa46727b186e876
+      size: 394652
+    - path: ../data/output/scores.json
+      md5: 8810385ab8501f2f4bd46a1a990fc574
+      size: 97

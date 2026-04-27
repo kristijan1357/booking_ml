@@ -1,0 +1,6 @@
+[core]
+    remote = pipeline-data
+['remote "myremote"']
+    url = s3://stage-mldata-godo-is/trained_models
+['remote "pipeline-data"']
+    url = s3://stage-mldata-godo-is/pipeline-data

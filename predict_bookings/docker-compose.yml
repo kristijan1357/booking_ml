@@ -1,0 +1,25 @@
+version: '3.1'
+
+services:
+
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: bi
+      POSTGRES_PASSWORD: bi
+      POSTGRES_DB: bi
+    ports:
+      - 5432:5432
+    volumes:
+      - ./init_db:/docker-entrypoint-initdb.d/
+  predict:
+    image: ml-predict-lambda
+    build:
+      context: .
+    ports:
+      - 9000:8080
+    environment:
+      - MODEL_PATH=/app/packaged_model.joblib
+    volumes:
+      - ./models/packaged_model.joblib:/app/packaged_model.joblib
